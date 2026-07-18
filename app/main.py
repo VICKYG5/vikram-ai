@@ -1,20 +1,25 @@
 from fastapi import FastAPI
+from app.config import get_settings
+
+settings = get_settings()
 
 app = FastAPI(
-    title="Vikram AI",
-    version="0.1.0"
+    title=settings.app_name,
+    version=settings.version,
 )
+
 
 @app.get("/")
 async def root():
     return {
-        "app": "Vikram AI",
+        "app": settings.app_name,
         "status": "running",
-        "version": "0.1.0"
+        "version": settings.version,
     }
+
 
 @app.get("/health")
 async def health():
     return {
-        "status": "healthy"
+        "status": "healthy",
     }
