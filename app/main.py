@@ -1,17 +1,17 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 
+from app.api.routes import (
+    chat_router,
+    health_router,
+    root_router,
+)
 from app.config import get_settings
 from app.core.logging import setup_logging
-from app.models.chat import ChatRequest
-from app.providers.gemini import GeminiProvider
-from app.router import AIRouter
+from app.memory.database import init_db
+from app.services.ai_service import ai_service
 
-
-logger = setup_logging()
 settings = get_settings()
-
-router = AIRouter()
-router.register("gemini", GeminiProvider())
+logger = setup_logging()
 
 app = FastAPI(
     title=settings.app_name,
@@ -20,35 +20,17 @@ app = FastAPI(
 
 
 @app.on_event("startup")
-async def startup_event():
-    logger.info("🚀 Vikram AI server started")
+async def startup():
+    init_db()
+    logger.info("🧠 Memory database initialized")
+    logger.info("🚀 Vikram AI started")
 
 
-@app.get("/")
-async def root():
-    logger.info("Root endpoint accessed")
-    return {
-        "app": settings.app_name,
-        "status": "running",
-        "version": settings.version,
-    }
+@app.get("/status")
+async def status():
+    return ai_service.status()
 
 
-@app.get("/health")
-async def health():
-    logger.info("Health endpoint accessed")
-    return {
-        "status": "healthy",
-    }
-
-
-@app.post("/chat")
-async def chat(request: ChatRequest):
-    try:
-        reply = await router.chat("gemini", request.message)
-        return {
-            "response": reply
-        }
-    except Exception as e:
-        logger.exception("Chat request failed")
-        raise HTTPException(status_code=500, detail=str(e))
+app.include_router(root_router)
+app.include_router(health_router)
+app.include_router(chat_router)

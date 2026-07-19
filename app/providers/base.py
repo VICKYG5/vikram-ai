@@ -1,8 +1,16 @@
 from abc import ABC, abstractmethod
 
 
-class AIProvider(ABC):
+class BaseLLMProvider(ABC):
+    def __init__(self, name: str):
+        self.name = name
+
     @abstractmethod
-    async def chat(self, message: str) -> str:
-        """Generate a response from the AI provider."""
-        raise NotImplementedError
+    async def chat(self, messages: list, **kwargs):
+        """Return AI response."""
+        pass
+
+    @abstractmethod
+    async def health(self):
+        """Check provider health."""
+        pass
