@@ -4,20 +4,20 @@ from app.providers.dummy import DummyProvider
 
 settings = get_settings()
 
-# Dummy is always available
+# Dummy provider is always available
 provider_manager.register(DummyProvider())
 
-# Register Gemini only if API key exists
+# Register Gemini if API key exists
 if settings.gemini_api_key.strip():
     from app.providers.gemini import GeminiProvider
     provider_manager.register(GeminiProvider())
 
-# Register OpenAI only if API key exists
+# Register OpenAI if API key exists
 if settings.openai_api_key.strip():
     from app.providers.openai import OpenAIProvider
     provider_manager.register(OpenAIProvider())
 
-# Activate selected provider, otherwise fall back to dummy
+# Activate configured provider, otherwise fall back to Dummy
 try:
     provider_manager.set_active(settings.active_provider)
 except Exception:
