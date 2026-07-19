@@ -1,10 +1,14 @@
 from app.memory.store import memory_store
+from app.profile.extractor import extract_profile
 from app.providers.registry import provider_manager
 
 
 class AIService:
+
     async def chat(self, prompt: str, session_id: str = "default"):
         provider = provider_manager.get_active()
+
+        extract_profile(session_id, prompt)
 
         history = memory_store.get_history(session_id)
 

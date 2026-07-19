@@ -15,7 +15,6 @@ def get_connection():
 
 def init_db():
     conn = get_connection()
-
     try:
         conn.execute(
             """
@@ -28,6 +27,20 @@ def init_db():
             )
             """
         )
+
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS user_profile (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id TEXT NOT NULL,
+                profile_key TEXT NOT NULL,
+                profile_value TEXT NOT NULL,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(session_id, profile_key)
+            )
+            """
+        )
+
         conn.commit()
     finally:
         conn.close()
