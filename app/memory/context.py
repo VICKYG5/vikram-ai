@@ -1,28 +1,42 @@
 from app.memory.store import memory_store
+from app.memory.summary import memory_summary
 from app.profile.store import profile_store
 
 
 class MemoryContext:
 
-    def build_messages(self, session_id: str, user_message: str, limit: int = 20):
-        history = memory_store.get_history(session_id, limit)
+    def build_messages(
+        self,
+        session_id,
+        user_message,
+        limit=30,
+    ):
+
+        history = memory_store.get_history(
+            session_id,
+            limit,
+        )
+
+        history = memory_summary.build(history)
+
         profile = profile_store.all(session_id)
 
-        system_prompt = (
-            "You are Vikram AI, a helpful personal AI assistant.\n"
-            "Remember user information whenever relevant.\n"
+        system = (
+            "You are Vikram AI.\n"
+            "Use memory whenever useful.\n"
         )
 
         if profile:
-            system_prompt += "\nKnown User Profile:\n"
 
-            for key, value in profile.items():
-                system_prompt += f"- {key}: {value}\n"
+            system += "\nUser Profile:\n"
+
+            for k, v in profile.items():
+                system += f"- {k}: {v}\n"
 
         messages = [
             {
                 "role": "system",
-                "content": system_prompt,
+                "content": system,
             }
         ]
 

@@ -2,29 +2,20 @@ from app.memory.context import memory_context
 from app.memory.store import memory_store
 from app.profile.extractor import extract_profile
 from app.providers.registry import provider_manager
-
-from app.plugins.registry import plugin_manager
-
+from app.tools.selector import plugin_router
 
 class AIService:
 
-    async def chat(self, prompt: str, session_id: str = "default"):
+    async def chat(self, prompt: str, session_id="default"):
 
         extract_profile(session_id, prompt)
 
-        text = prompt.strip().lower()
+        plugin_response = await plugin_router.handle(prompt)
 
-        # Calculator
-        if any(op in text for op in ["+","-","*","/","(",")"]):
-            plugin = plugin_manager.get("calculator")
-            if plugin:
-                return await plugin.run(expression=prompt)
-
-        # Time
-        if "time" in text or "date" in text:
-            plugin = plugin_manager.get("time")
-            if plugin:
-                return await plugin.run()
+        if plugin_response is not None:
+            memory_store.add_message(session_id, "user", prompt)
+            memory_store.add_message(session_id, "assistant", plugin_response)
+            return plugin_response
 
         provider = provider_manager.get_active()
 
@@ -44,8 +35,7 @@ class AIService:
         return provider_manager.status()
 
     async def health(self):
-        provider = provider_manager.get_active()
-        return await provider.health()
+        return await provider_manager.get_active().health()
 
 
 ai_service = AIService()
