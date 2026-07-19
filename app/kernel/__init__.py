@@ -1,6 +1,7 @@
 """
 Vikram AI Kernel
-AI Operating System Core
 """
 
-__version__ = "1.0.0"
+from .kernel import AIKernel
+
+__all__ = ["AIKernel"]
