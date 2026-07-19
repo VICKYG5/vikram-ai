@@ -1,7 +1,5 @@
 """
-Vikram AI Kernel
+Vikram AI Kernel Package
 """
 
-from .kernel import AIKernel
-
-__all__ = ["AIKernel"]
+__version__ = "1.0.0"
