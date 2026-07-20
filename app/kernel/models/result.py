@@ -22,6 +22,7 @@ class Result:
     error: str | None = None
 
     metadata: Dict[str, Any] = field(default_factory=dict)
+    warnings: list[str] = field(default_factory=list)
 
     created_at: datetime = field(default_factory=datetime.utcnow)
 
