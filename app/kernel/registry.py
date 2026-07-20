@@ -84,3 +84,10 @@ class CapabilityRegistry:
             f"<CapabilityRegistry "
             f"capabilities={len(self._capabilities)}>"
         )
+
+
+    def statistics(self):
+        return {
+            "count":len(self._capabilities),
+            "capabilities":self.names(),
+        }
