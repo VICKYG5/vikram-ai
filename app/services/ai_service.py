@@ -1,41 +1,32 @@
-from app.memory.context import memory_context
-from app.memory.store import memory_store
-from app.profile.extractor import extract_profile
+from app.kernel.kernel import kernel
+from app.kernel.planner import Planner
 from app.providers.registry import provider_manager
-from app.tools.selector import plugin_router
+
+
+planner = Planner()
+
 
 class AIService:
 
     async def chat(self, prompt: str, session_id="default"):
 
-        extract_profile(session_id, prompt)
-
-        plugin_response = await plugin_router.handle(prompt)
-
-        if plugin_response is not None:
-            memory_store.add_message(session_id, "user", prompt)
-            memory_store.add_message(session_id, "assistant", plugin_response)
-            return plugin_response
-
-        provider = provider_manager.get_active()
-
-        messages = memory_context.build_messages(
+        task = await planner.plan(
+            prompt=prompt,
             session_id=session_id,
-            user_message=prompt,
         )
 
-        response = await provider.chat(messages)
+        result = await kernel.execute(task)
 
-        memory_store.add_message(session_id, "user", prompt)
-        memory_store.add_message(session_id, "assistant", response)
+        if result.success:
+            return result.output
 
-        return response
+        return f"Kernel Error: {result.error}"
 
     def status(self):
         return provider_manager.status()
 
     async def health(self):
-        return await provider_manager.get_active().health()
+        return await kernel.health()
 
 
 ai_service = AIService()
