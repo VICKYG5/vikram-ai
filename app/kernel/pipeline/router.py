@@ -1,8 +1,8 @@
 class PipelineRouter:
 
-    def route(self, task):
+    def route(self,task):
 
-        capability = task.metadata.get("capability")
+        capability=task.metadata.get("capability")
 
         if capability:
             return capability
@@ -10,4 +10,4 @@ class PipelineRouter:
         return "chat"
 
 
-router = PipelineRouter()
+router=PipelineRouter()
