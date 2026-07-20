@@ -1,7 +1,6 @@
 """
 Vikram AI Execution Engine
 """
-
 from __future__ import annotations
 
 import time
@@ -12,48 +11,41 @@ from app.kernel.registry import CapabilityRegistry
 
 
 class Executor:
-    """
-    Executes tasks using registered capabilities.
-    """
 
     def __init__(self, registry: CapabilityRegistry):
         self.registry = registry
 
-    async def execute(self, task: Task) -> Result:
+    async def execute(self, task: Task, context: dict | None = None) -> Result:
+
+        context = context or {}
+
         start = time.perf_counter()
 
         capability = await self.registry.find_handler(task)
 
         if capability is None:
             return Result.fail(
-                error="No capability available for task.",
+                error="No capability available.",
                 task_id=task.id,
             )
 
         try:
+
             task.start()
 
-            output = await capability.execute(task, {})
+            result = await capability.execute(task, context)
 
-            task.complete(output)
+            task.complete(result.output)
 
-            elapsed = (time.perf_counter() - start) * 1000
-
-            return Result.ok(
-                output=output,
-                capability=capability.name,
-                task_id=task.id,
-                duration_ms=elapsed,
-            )
+            return result
 
         except Exception as exc:
-            task.fail(exc)
 
-            elapsed = (time.perf_counter() - start) * 1000
+            task.fail(exc)
 
             return Result.fail(
                 error=str(exc),
-                capability=capability.name,
+                capability=getattr(capability, "name", ""),
                 task_id=task.id,
-                duration_ms=elapsed,
+                duration_ms=(time.perf_counter() - start) * 1000,
             )
