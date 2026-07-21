@@ -7,7 +7,7 @@ from app.providers.registry import provider_manager
 
 class ProviderRouter:
 
-    async def chat(self, messages):
+    async def generate(self, messages):
 
         provider = provider_manager.get_active()
 

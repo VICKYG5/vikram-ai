@@ -3,15 +3,31 @@ Chat Agent
 """
 
 from app.agents.base import Agent
-from app.capabilities.chat.capability import ChatCapability
+from app.kernel.memory.context import context
+from app.kernel.memory.store import memory_store
+from app.providers.router.router import provider_router
 
 
 class ChatAgent(Agent):
 
     name = "chat"
 
-    def __init__(self):
-        self.capability = ChatCapability()
+    async def run(self, task, ctx):
 
-    async def run(self, task, context):
-        return await self.capability.execute(task, context)
+        session = task.metadata.get("session_id", "default")
+
+        messages = context.build(
+            session,
+            task.prompt,
+        )
+
+        response = await provider_router.generate(messages)
+
+        memory_store.add(session, "user", task.prompt)
+        memory_store.add(session, "assistant", response)
+
+        return task.result_class.ok(
+            output=response,
+            capability="chat",
+            task_id=str(task.id),
+        )
