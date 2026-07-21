@@ -10,7 +10,6 @@ from app.kernel.models.result import Result
 
 
 class BrowserCapability(Capability):
-
     name = "browser"
     description = "Browser capability"
 
@@ -18,9 +17,7 @@ class BrowserCapability(Capability):
         return task.metadata.get("capability") == "browser"
 
     async def execute(self, task, context):
-
         query = task.metadata.get("query", task.prompt)
-
         data = await browser_client.search(query)
 
         return Result.ok(

@@ -21,15 +21,12 @@ from app.kernel.scheduler import Scheduler
 class AIKernel:
 
     def __init__(self):
-
-        self.registry=CapabilityRegistry()
-        self.scheduler=Scheduler()
-        self.executor=Executor(self.registry)
-
+        self.registry = CapabilityRegistry()
+        self.scheduler = Scheduler()
+        self.executor = Executor(self.registry)
         self._register()
 
     def _register(self):
-
         self.registry.register(ChatCapability())
 
         if dispatcher.enabled("terminal"):
@@ -41,19 +38,19 @@ class AIKernel:
         if dispatcher.enabled("coding"):
             self.registry.register(CodingCapability())
 
-    async def execute(self,task):
+    async def execute(self, task):
 
         await self.scheduler.submit(task)
 
-        task=await self.scheduler.next_task()
+        task = await self.scheduler.next()
 
-        context=builder.build(task,self.registry)
+        context = builder.build(task, self.registry)
 
-        task=await middleware.before(task,context)
+        task = await middleware.before(task, context)
 
-        result=await self.executor.execute(task,context)
+        result = await self.executor.execute(task, context)
 
-        return await middleware.after(task,result,context)
+        return await middleware.after(task, result, context)
 
     async def initialize(self):
         await self.registry.initialize()
@@ -62,14 +59,10 @@ class AIKernel:
         await self.registry.shutdown()
 
     async def health(self):
-
-        data=health.report()
-
-        data["features"]=flags.__dict__
-
-        data["queue"]=await self.scheduler.size()
-
+        data = health.report()
+        data["features"] = flags.__dict__
+        data["queue"] = self.scheduler.size()
         return data
 
 
-kernel=AIKernel()
+kernel = AIKernel()

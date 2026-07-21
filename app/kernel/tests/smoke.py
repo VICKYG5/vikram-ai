@@ -5,10 +5,12 @@ Kernel Smoke Test
 import asyncio
 
 from app.kernel.kernel import kernel
-from app.kernel.models.task import Task
+from app.kernel.planner import Planner
 
 
 async def main():
+
+    planner = Planner()
 
     await kernel.initialize()
 
@@ -27,12 +29,17 @@ async def main():
 
         print(f"\n>>> {prompt}")
 
-        task = Task(prompt=prompt)
+        task = await planner.plan(prompt)
+
+        print("Metadata   :", task.metadata)
 
         result = await kernel.execute(task)
 
-        print("Success :", result.success)
-        print("Output  :", str(result.output)[:300])
+        print("Success    :", result.success)
+        print("Capability :", result.capability)
+        print("Output     :", result.output)
+        print("Error      :", result.error)
+        print("Duration   :", result.duration_ms)
 
     await kernel.shutdown()
 
