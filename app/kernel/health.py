@@ -7,6 +7,7 @@ from app.kernel.jobs.manager import job_manager
 from app.kernel.jobs.worker import worker
 from app.kernel.plugins.registry import plugin_registry
 from app.kernel.services.registry import service_registry
+from app.kernel.storage.memory import memory_storage
 from app.kernel.tools.registry import tool_registry
 
 
@@ -21,6 +22,7 @@ class Health:
             "services": service_registry.statistics(),
             "jobs": job_manager.statistics(),
             "running_jobs": worker.running(),
+            "storage_keys": len(memory_storage._data),
         }
 
 
