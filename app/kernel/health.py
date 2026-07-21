@@ -5,6 +5,7 @@ Kernel Health
 from app.agents.router import agent_router
 from app.kernel.jobs.manager import job_manager
 from app.kernel.jobs.worker import worker
+from app.kernel.metrics.collector import metrics
 from app.kernel.plugins.registry import plugin_registry
 from app.kernel.services.registry import service_registry
 from app.kernel.storage.memory import memory_storage
@@ -23,6 +24,7 @@ class Health:
             "jobs": job_manager.statistics(),
             "running_jobs": worker.running(),
             "storage_keys": len(memory_storage._data),
+            "metrics": metrics.get(),
         }
 
 

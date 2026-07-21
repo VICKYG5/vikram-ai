@@ -4,6 +4,8 @@ Event Bus
 
 from __future__ import annotations
 
+from app.kernel.metrics.collector import metrics
+
 
 class EventBus:
 
@@ -14,6 +16,8 @@ class EventBus:
         self._listeners.setdefault(event, []).append(callback)
 
     async def publish(self, event, payload=None):
+
+        metrics.increment(event)
 
         for callback in self._listeners.get(event, []):
             await callback(payload)
