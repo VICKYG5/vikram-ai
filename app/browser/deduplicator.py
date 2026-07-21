@@ -1,7 +1,6 @@
 """
 Browser Deduplicator
 """
-
 from __future__ import annotations
 
 from typing import Dict
@@ -25,13 +24,22 @@ class BrowserDeduplicator:
         unique: Dict[str, SearchResult] = {}
 
         for result in response.results:
-            key = result.source.duplicate_id
+
+            key = (
+                result.source.duplicate_id
+                or result.source.url.strip().lower()
+            )
 
             if key not in unique:
                 unique[key] = result
                 continue
 
-            unique[key].source.merge(result.source)
+            existing = unique[key]
+
+            existing.source.merge(result.source)
+
+            if result.source.score > existing.source.score:
+                unique[key] = result
 
         response.results = list(unique.values())
         response.sort()
@@ -40,4 +48,3 @@ class BrowserDeduplicator:
 
 
 deduplicator = BrowserDeduplicator()
-

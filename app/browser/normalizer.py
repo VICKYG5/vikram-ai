@@ -1,50 +1,22 @@
 """
 Browser Response Normalizer
-
-Converts provider-specific search results into the internal
-SearchResponse model.
 """
-
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable, Dict
 
 from app.browser.models.search_result import SearchResponse
 
 
 class BrowserNormalizer:
-    """
-    Base browser response normalizer.
-    """
-
-    def normalize(
-        self,
-        provider: str,
-        query: str,
-        payload: Any,
-    ) -> SearchResponse:
-        raise NotImplementedError
-
-from typing import Dict, Callable
-
-from app.browser.models.search_result import (
-    SearchMetadata,
-    SearchResponse,
-)
-
-
-class BrowserNormalizer:
-    """
-    Provider-independent response normalizer.
-    """
 
     def __init__(self) -> None:
-        self._handlers: Dict[str, Callable] = {}
+        self._handlers: Dict[str, Callable[..., SearchResponse]] = {}
 
     def register(
         self,
         provider: str,
-        handler: Callable,
+        handler: Callable[..., SearchResponse],
     ) -> None:
         self._handlers[provider.lower()] = handler
 
@@ -67,31 +39,33 @@ class BrowserNormalizer:
         self,
         provider: str,
         query: str,
-        payload,
+        payload: Any,
     ) -> SearchResponse:
+
         provider = provider.lower()
 
-        if provider not in self._handlers:
+        handler = self._handlers.get(provider)
+
+        if handler is None:
             raise ValueError(
                 f"No normalizer registered for '{provider}'"
             )
 
-        response = self._handlers[provider](
+        response = handler(
             query=query,
             payload=payload,
         )
 
-        if response.metadata.provider == "":
+        if not response.metadata.provider:
             response.metadata.provider = provider
 
-        if response.metadata.query == "":
+        if not response.metadata.query:
             response.metadata.query = query
 
-        response.sort()
         response.unique()
+        response.sort()
 
         return response
 
 
 normalizer = BrowserNormalizer()
-
