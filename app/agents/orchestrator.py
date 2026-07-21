@@ -2,7 +2,6 @@
 Agent Orchestrator
 """
 
-from app.agents.router import agent_router
 from app.agents.planner.task_router import task_router
 from app.kernel.events.bus import event_bus
 from app.kernel.events.events import (
@@ -10,24 +9,24 @@ from app.kernel.events.events import (
     TASK_COMPLETED,
     TASK_FAILED,
 )
+from app.kernel.workflows.dispatcher import workflow_dispatcher
 
 
 class AgentOrchestrator:
 
     async def execute(self, task, context):
 
-        name = task_router.route(task)
-
-        agent = agent_router.get(name)
-
-        if agent is None:
-            raise RuntimeError(f"Agent '{name}' not found.")
+        workflow = task_router.route(task)
 
         await event_bus.publish(TASK_STARTED, task)
 
         try:
 
-            result = await agent.run(task, context)
+            result = await workflow_dispatcher.dispatch(
+                workflow,
+                task,
+                context,
+            )
 
             await event_bus.publish(TASK_COMPLETED, task)
 
