@@ -6,6 +6,7 @@ from app.agents.router import agent_router
 from app.kernel.jobs.manager import job_manager
 from app.kernel.jobs.worker import worker
 from app.kernel.plugins.registry import plugin_registry
+from app.kernel.tools.registry import tool_registry
 
 
 class Health:
@@ -15,6 +16,7 @@ class Health:
         return {
             "agents": agent_router.statistics(),
             "plugins": plugin_registry.statistics(),
+            "tools": tool_registry.statistics(),
             "jobs": job_manager.statistics(),
             "running_jobs": worker.running(),
         }
