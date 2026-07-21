@@ -1,8 +1,15 @@
+"""
+Autonomous Planner
+"""
+
+from app.kernel.autonomy.manager import autonomy_manager
+
+
 class AutonomousPlanner:
 
-    async def decide(self, task):
+    def plan(self, objective):
 
-        return task.metadata.get("capability", "chat")
+        return autonomy_manager.create(objective)
 
 
 planner = AutonomousPlanner()
