@@ -1,30 +1,38 @@
 """
-Vikram AI Planner
+Planner
 """
 
-from __future__ import annotations
+from uuid import uuid4
 
 from app.kernel.models.task import Task
 
 
 class Planner:
-    """
-    Simple planner.
 
-    Future versions will support:
-    - Multi-step planning
-    - Tool selection
-    - Capability routing
-    - Reflection
-    - Autonomous execution
-    """
+    async def plan(self, prompt, session_id="default"):
 
-    async def plan(self, prompt: str, session_id: str = "default") -> Task:
+        text = prompt.lower().strip()
+
+        capability = "chat"
+        metadata = {
+            "session_id": session_id,
+        }
+
+        if text.startswith(("run ", "cmd ", "terminal ")):
+            capability = "terminal"
+            metadata["command"] = prompt.split(" ", 1)[1] if " " in prompt else ""
+
+        elif text.startswith(("search ", "browse ", "web ")):
+            capability = "browser"
+            metadata["query"] = prompt
+
+        elif text.startswith(("code ", "python ", "fix ", "write ")):
+            capability = "coding"
+
+        metadata["capability"] = capability
 
         return Task(
+            id=uuid4(),
             prompt=prompt,
-            metadata={
-                "session_id": session_id,
-                "capability": "chat",
-            },
+            metadata=metadata,
         )
