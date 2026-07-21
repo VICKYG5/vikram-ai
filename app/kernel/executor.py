@@ -1,19 +1,18 @@
 """
-Vikram AI Execution Engine
+Kernel Executor
 """
 
 from __future__ import annotations
 
 import time
 
-from app.agents.orchestrator import orchestrator
 from app.kernel.models.result import Result
-from app.kernel.registry import CapabilityRegistry
+from app.kernel.workflows.manager import workflow_manager
 
 
 class Executor:
 
-    def __init__(self, registry: CapabilityRegistry):
+    def __init__(self, registry):
         self.registry = registry
 
     async def execute(self, task, context=None):
@@ -26,7 +25,10 @@ class Executor:
 
             task.start()
 
-            result = await orchestrator.execute(task, context)
+            result = await workflow_manager.execute(
+                task,
+                context,
+            )
 
             task.complete(result.output)
 
