@@ -14,6 +14,7 @@ class Planner:
         text = prompt.lower().strip()
 
         capability = "chat"
+
         metadata = {
             "session_id": session_id,
         }
@@ -22,9 +23,10 @@ class Planner:
             capability = "terminal"
             metadata["command"] = prompt.split(" ", 1)[1] if " " in prompt else ""
 
-        elif text.startswith(("search ", "browse ", "web ")):
+        elif text.startswith(("search ", "browse ", "web ", "research ")):
             capability = "browser"
             metadata["query"] = prompt
+            metadata["research"] = text.startswith("research ")
 
         elif text.startswith(("code ", "python ", "fix ", "write ")):
             capability = "coding"

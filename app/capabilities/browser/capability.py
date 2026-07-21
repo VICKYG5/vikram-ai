@@ -4,7 +4,7 @@ Browser Capability
 
 from __future__ import annotations
 
-from app.capabilities.browser.client import browser_client
+from app.browser.manager import browser_manager
 from app.kernel.interfaces.capability import Capability
 from app.kernel.models.result import Result
 
@@ -18,10 +18,11 @@ class BrowserCapability(Capability):
 
     async def execute(self, task, context):
         query = task.metadata.get("query", task.prompt)
-        data = await browser_client.search(query)
+
+        response = await browser_manager.search(query)
 
         return Result.ok(
-            output=data,
+            output=response.to_dict(),
             capability=self.name,
             task_id=str(task.id),
         )
