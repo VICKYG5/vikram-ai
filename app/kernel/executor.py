@@ -1,12 +1,12 @@
 """
 Vikram AI Execution Engine
 """
+
 from __future__ import annotations
 
 import time
 
 from app.kernel.models.result import Result
-from app.kernel.models.task import Task
 from app.kernel.registry import CapabilityRegistry
 
 
@@ -15,7 +15,7 @@ class Executor:
     def __init__(self, registry: CapabilityRegistry):
         self.registry = registry
 
-    async def execute(self, task: Task, context: dict | None = None) -> Result:
+    async def execute(self, task, context=None):
 
         context = context or {}
 
@@ -36,6 +36,8 @@ class Executor:
             result = await capability.execute(task, context)
 
             task.complete(result.output)
+
+            result.duration_ms = (time.perf_counter() - start) * 1000
 
             return result
 
