@@ -4,6 +4,7 @@ Browser Capability
 
 from __future__ import annotations
 
+from app.capabilities.browser.client import browser_client
 from app.kernel.interfaces.capability import Capability
 from app.kernel.models.result import Result
 
@@ -20,12 +21,10 @@ class BrowserCapability(Capability):
 
         query = task.metadata.get("query", task.prompt)
 
+        data = await browser_client.search(query)
+
         return Result.ok(
-            output={
-                "status": "ready",
-                "query": query,
-                "message": "Browser integration pending",
-            },
+            output=data,
             capability=self.name,
             task_id=str(task.id),
         )

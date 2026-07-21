@@ -18,8 +18,13 @@ class CodingCapability(Capability):
 
     async def execute(self, task, context):
 
+        prompt = task.prompt
+
         return Result.ok(
-            output="Coding capability initialized.",
+            output={
+                "status": "ready",
+                "prompt": prompt,
+            },
             capability=self.name,
             task_id=str(task.id),
         )
