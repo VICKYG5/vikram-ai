@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import time
 
+from app.agents.orchestrator import orchestrator
 from app.kernel.models.result import Result
 from app.kernel.registry import CapabilityRegistry
 
@@ -21,23 +22,17 @@ class Executor:
 
         start = time.perf_counter()
 
-        capability = await self.registry.find_handler(task)
-
-        if capability is None:
-            return Result.fail(
-                error="No capability available.",
-                task_id=task.id,
-            )
-
         try:
 
             task.start()
 
-            result = await capability.execute(task, context)
+            result = await orchestrator.execute(task, context)
 
             task.complete(result.output)
 
-            result.duration_ms = (time.perf_counter() - start) * 1000
+            result.duration_ms = (
+                time.perf_counter() - start
+            ) * 1000
 
             return result
 
@@ -47,7 +42,8 @@ class Executor:
 
             return Result.fail(
                 error=str(exc),
-                capability=getattr(capability, "name", ""),
-                task_id=task.id,
-                duration_ms=(time.perf_counter() - start) * 1000,
+                task_id=str(task.id),
+                duration_ms=(
+                    time.perf_counter() - start
+                ) * 1000,
             )
