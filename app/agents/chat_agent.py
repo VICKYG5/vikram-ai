@@ -5,6 +5,7 @@ Chat Agent
 from app.agents.base import Agent
 from app.kernel.memory.context import context
 from app.kernel.memory.store import memory_store
+from app.kernel.models.result import Result
 from app.providers.router.router import provider_router
 
 
@@ -26,8 +27,8 @@ class ChatAgent(Agent):
         memory_store.add(session, "user", task.prompt)
         memory_store.add(session, "assistant", response)
 
-        return task.result_class.ok(
+        return Result.ok(
             output=response,
-            capability="chat",
+            capability=self.name,
             task_id=str(task.id),
         )
