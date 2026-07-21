@@ -4,6 +4,7 @@ Kernel Health
 
 from app.agents.router import agent_router
 from app.kernel.autonomy.manager import autonomy_manager
+from app.kernel.config.feature_flags import flags
 from app.kernel.jobs.manager import job_manager
 from app.kernel.jobs.worker import worker
 from app.kernel.metrics.collector import metrics
@@ -27,6 +28,7 @@ class Health:
             "running_jobs": worker.running(),
             "storage_keys": len(memory_storage._data),
             "metrics": metrics.get(),
+            "features": flags.__dict__,
         }
 
 
