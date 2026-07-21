@@ -21,6 +21,9 @@ class JobManager:
     def get(self, job_id):
         return self._jobs.get(job_id)
 
+    def remove(self, job_id):
+        self._jobs.pop(job_id, None)
+
     def complete(self, job_id, result):
 
         job = self.get(job_id)
@@ -43,6 +46,17 @@ class JobManager:
 
     def all(self):
         return list(self._jobs.values())
+
+    def statistics(self):
+        return {
+            "count": len(self._jobs),
+            "completed": len(
+                [j for j in self._jobs.values() if j.status == "completed"]
+            ),
+            "failed": len(
+                [j for j in self._jobs.values() if j.status == "failed"]
+            ),
+        }
 
 
 job_manager = JobManager()

@@ -6,10 +6,15 @@ from __future__ import annotations
 
 import asyncio
 
+from app.kernel.config.settings import settings
+from app.kernel.security.policy import security
+
 
 class TerminalClient:
 
-    async def run(self, command: str, timeout: int = 30):
+    async def run(self, command: str):
+
+        command = security.validate_terminal(command)
 
         process = await asyncio.create_subprocess_shell(
             command,
@@ -21,7 +26,7 @@ class TerminalClient:
 
             stdout, stderr = await asyncio.wait_for(
                 process.communicate(),
-                timeout=timeout,
+                timeout=settings.terminal_timeout,
             )
 
             return {
