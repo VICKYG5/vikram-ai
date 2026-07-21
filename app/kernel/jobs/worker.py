@@ -9,21 +9,36 @@ from app.kernel.jobs.manager import job_manager
 
 class Worker:
 
+    def __init__(self):
+        self.tasks = set()
+
     async def run(self, name, coro):
 
         job = job_manager.create(name)
 
-        try:
+        async def wrapper():
 
-            result = await coro
+            try:
 
-            job_manager.complete(job.id, result)
+                result = await coro
 
-        except Exception as exc:
+                job_manager.complete(job.id, result)
 
-            job_manager.fail(job.id, str(exc))
+            except Exception as exc:
+
+                job_manager.fail(job.id, str(exc))
+
+        task = asyncio.create_task(wrapper())
+
+        self.tasks.add(task)
+
+        task.add_done_callback(self.tasks.discard)
 
         return job
+
+    def running(self):
+
+        return len(self.tasks)
 
 
 worker = Worker()
