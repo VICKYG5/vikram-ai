@@ -1,13 +1,40 @@
+"""
+Pipeline Router
+"""
+
+
 class PipelineRouter:
 
-    def route(self,task):
+    def route(
+        self,
+        task,
+    ):
+        capability = task.metadata.get(
+            "capability",
+            "chat",
+        )
 
-        capability=task.metadata.get("capability")
+        if capability == "browser":
+            return [
+                "browser",
+                "chat",
+            ]
 
-        if capability:
-            return capability
+        if capability == "coding":
+            return [
+                "coding",
+                "chat",
+            ]
 
-        return "chat"
+        if capability == "terminal":
+            return [
+                "terminal",
+                "chat",
+            ]
+
+        return [
+            "chat",
+        ]
 
 
-router=PipelineRouter()
+router = PipelineRouter()

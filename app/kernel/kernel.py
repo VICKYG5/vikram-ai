@@ -1,7 +1,6 @@
 """
 Vikram AI Kernel
 """
-
 from __future__ import annotations
 
 from app.capabilities.browser.capability import BrowserCapability
@@ -14,6 +13,7 @@ from app.kernel.executor import Executor
 from app.kernel.health import health
 from app.kernel.pipeline.context_builder import builder
 from app.kernel.pipeline.middleware import middleware
+from app.kernel.pipeline.router import router
 from app.kernel.registry import CapabilityRegistry
 from app.kernel.scheduler import Scheduler
 
@@ -39,18 +39,33 @@ class AIKernel:
             self.registry.register(CodingCapability())
 
     async def execute(self, task):
-
         await self.scheduler.submit(task)
-
         task = await self.scheduler.next()
 
         context = builder.build(task, self.registry)
 
         task = await middleware.before(task, context)
 
-        result = await self.executor.execute(task, context)
+        execution_plan = router.route(task)
 
-        return await middleware.after(task, result, context)
+        last_result = None
+
+        for capability in execution_plan:
+            task.metadata["capability"] = capability
+
+            last_result = await self.executor.execute(
+                task,
+                context,
+            )
+
+            if not last_result.success:
+                break
+
+        return await middleware.after(
+            task,
+            last_result,
+            context,
+        )
 
     async def initialize(self):
         await self.registry.initialize()

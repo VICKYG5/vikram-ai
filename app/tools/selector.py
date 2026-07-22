@@ -1,14 +1,13 @@
-from app.plugins.registry import plugin_manager
+from app.tools.manager import tool_manager
 
 
 class PluginRouter:
 
     async def handle(self, prompt: str):
-
         text = prompt.lower().strip()
 
-        # Web Search (highest priority)
-        search_words = [
+        # Web Search
+        if any(word in text for word in (
             "search",
             "latest",
             "news",
@@ -19,18 +18,27 @@ class PluginRouter:
             "internet",
             "web",
             "google",
-        ]
-
-        if any(word in text for word in search_words):
-            return await plugin_manager.get("web_search").run(query=prompt)
+        )):
+            return await tool_manager.execute(
+                "web_search",
+                query=prompt,
+            )
 
         # Calculator
-        if any(op in text for op in ["+", "-", "*", "/", "(", ")"]):
-            return await plugin_manager.get("calculator").run(expression=prompt)
+        if any(op in text for op in ("+", "-", "*", "/", "(", ")")):
+            return await tool_manager.execute(
+                "calculator",
+                expression=prompt,
+            )
 
         # Time
-        if any(word in text for word in ["time", "date", "clock", "today"]):
-            return await plugin_manager.get("time").run()
+        if any(word in text for word in (
+            "time",
+            "date",
+            "clock",
+            "today",
+        )):
+            return await tool_manager.execute("time")
 
         return None
 
