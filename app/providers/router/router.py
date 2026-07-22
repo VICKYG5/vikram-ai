@@ -6,12 +6,12 @@ from app.providers.registry import provider_manager
 
 
 class ProviderRouter:
-
-    async def generate(self, messages):
-
+    async def chat(self, messages, **kwargs):
         provider = provider_manager.get_active()
+        return await provider.chat(messages, **kwargs)
 
-        return await provider.chat(messages)
+    async def generate(self, messages, **kwargs):
+        return await self.chat(messages, **kwargs)
 
     def active(self):
         return provider_manager.get_active()

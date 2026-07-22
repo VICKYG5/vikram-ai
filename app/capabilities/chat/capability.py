@@ -1,6 +1,7 @@
 """
 Chat Capability
 """
+
 from __future__ import annotations
 
 import json
@@ -62,11 +63,20 @@ class ChatCapability(Capability):
 
         response = await provider_router.chat(messages)
 
-        memory_store.add_message(session_id, "user", task.prompt)
-        memory_store.add_message(session_id, "assistant", response)
+        memory_store.add_message(
+            session_id,
+            "user",
+            task.prompt,
+        )
+
+        memory_store.add_message(
+            session_id,
+            "assistant",
+            response.text,
+        )
 
         return Result.ok(
-            output=response,
+            output=response.text,
             capability=self.name,
             task_id=str(task.id),
         )
