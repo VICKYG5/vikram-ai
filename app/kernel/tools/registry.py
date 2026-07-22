@@ -1,29 +1,29 @@
 """
-Tool Registry
+Kernel Tool Registry
 """
 
-class ToolRegistry:
+from app.tools.registry import tool_registry as core_tool_registry
 
-    def __init__(self):
-        self._tools = {}
 
-    def register(self, tool):
-        self._tools[tool.name] = tool
+class KernelToolRegistry:
 
-    def unregister(self, name):
-        self._tools.pop(name, None)
-
-    def get(self, name):
-        return self._tools.get(name)
+    def list(self):
+        return core_tool_registry.list()
 
     def names(self):
-        return sorted(self._tools.keys())
+        return core_tool_registry.names()
+
+    def count(self):
+        return core_tool_registry.count()
+
+    def schemas(self):
+        return core_tool_registry.export_schema()
 
     def statistics(self):
         return {
-            "count": len(self._tools),
+            "count": self.count(),
             "tools": self.names(),
         }
 
 
-tool_registry = ToolRegistry()
+tool_registry = KernelToolRegistry()
