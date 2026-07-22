@@ -1,1 +1,5 @@
-from .tool_call import ToolCall
+from .tool_result import ToolResult
+
+__all__ = (
+    "ToolResult",
+)

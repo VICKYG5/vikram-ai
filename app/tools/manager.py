@@ -3,11 +3,11 @@ Tool Manager
 """
 
 from app.plugins.manager import plugin_manager
+from app.tools.models import ToolResult
 from app.tools.registry import tool_registry
 
 
 class ToolManager:
-
     def available(self):
         return tool_registry.list()
 
@@ -21,9 +21,24 @@ class ToolManager:
         plugin = plugin_manager.get(name)
 
         if plugin is None:
-            raise ValueError(f"Unknown tool: {name}")
+            return ToolResult.fail(
+                tool=name,
+                error=f"Unknown tool: {name}",
+            )
 
-        return await plugin.run(**kwargs)
+        try:
+            output = await plugin.run(**kwargs)
+
+            return ToolResult.ok(
+                tool=name,
+                output=output,
+            )
+
+        except Exception as exc:
+            return ToolResult.fail(
+                tool=name,
+                error=str(exc),
+            )
 
 
 tool_manager = ToolManager()
