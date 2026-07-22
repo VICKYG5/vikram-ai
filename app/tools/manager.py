@@ -11,6 +11,9 @@ class ToolManager:
     def available(self):
         return tool_registry.list()
 
+    def schemas(self):
+        return tool_registry.export_schema()
+
     def names(self):
         return tool_registry.names()
 
@@ -27,11 +30,14 @@ class ToolManager:
             )
 
         try:
-            output = await plugin.run(**kwargs)
+            result = await plugin.run(**kwargs)
 
             return ToolResult.ok(
                 tool=name,
-                output=output,
+                output=result,
+                metadata={
+                    "arguments": kwargs,
+                },
             )
 
         except Exception as exc:
