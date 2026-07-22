@@ -10,8 +10,13 @@ class ProviderRouter:
         provider = provider_manager.get_active()
         return await provider.chat(messages, **kwargs)
 
-    async def generate(self, messages, **kwargs):
-        return await self.chat(messages, **kwargs)
+    async def generate(self, messages, tools=None, **kwargs):
+        provider = provider_manager.get_active()
+        return await provider.generate(
+            messages,
+            tools=tools,
+            **kwargs,
+        )
 
     def active(self):
         return provider_manager.get_active()

@@ -7,10 +7,15 @@ class BaseLLMProvider(ABC):
 
     @abstractmethod
     async def chat(self, messages: list, **kwargs):
-        """Return AI response."""
         pass
+
+    async def generate(self, messages: list, tools=None, **kwargs):
+        return await self.chat(
+            messages,
+            tools=tools,
+            **kwargs,
+        )
 
     @abstractmethod
     async def health(self):
-        """Check provider health."""
         pass
