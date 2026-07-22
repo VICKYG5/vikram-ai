@@ -2,16 +2,20 @@
 Tool Call Model
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass, field
+from typing import Any
 
 
-@dataclass
+@dataclass(slots=True)
 class ToolCall:
     tool: str
-    arguments: dict = field(default_factory=dict)
+    arguments: dict[str, Any] = field(default_factory=dict)
     confidence: float = 1.0
 
-    def valid(self):
+    @property
+    def valid(self) -> bool:
         return bool(self.tool)
 
     @classmethod

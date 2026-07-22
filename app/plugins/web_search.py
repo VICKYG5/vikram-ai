@@ -1,25 +1,24 @@
 import os
+
 import requests
 from dotenv import load_dotenv
-
-load_dotenv(dotenv_path=".env")
 
 from app.plugins.base import BasePlugin
 from app.providers.registry import provider_manager
 
+load_dotenv(dotenv_path=".env")
+
 
 class WebSearchPlugin(BasePlugin):
-
     name = "web_search"
 
     async def run(self, query: str):
-
         key = os.getenv("SERPER_API_KEY")
 
         if not key:
             return "SERPER_API_KEY not configured."
 
-        r = requests.post(
+        response = requests.post(
             "https://google.serper.dev/search",
             headers={
                 "X-API-KEY": key,
@@ -29,8 +28,7 @@ class WebSearchPlugin(BasePlugin):
             timeout=20,
         )
 
-        data = r.json()
-
+        data = response.json()
         organic = data.get("organic", [])
 
         if not organic:
@@ -38,24 +36,30 @@ class WebSearchPlugin(BasePlugin):
 
         text = ""
 
-        for i, item in enumerate(organic[:5], 1):
-            text += f"""
-Result {i}
-Title: {item.get('title','')}
-Snippet: {item.get('snippet','')}
-Link: {item.get('link','')}
-
-"""
+        for index, item in enumerate(organic[:5], start=1):
+            text += (
+                f"Result {index}\n"
+                f"Title: {item.get('title','')}\n"
+                f"Snippet: {item.get('snippet','')}\n"
+                f"Link: {item.get('link','')}\n\n"
+            )
 
         provider = provider_manager.get_active()
 
-        return await provider.chat([
-            {
-                "role": "system",
-                "content": "Summarize these web search results and mention sources at the end."
-            },
-            {
-                "role": "user",
-                "content": f"Question: {query}\n\n{text}"
-            }
-        ])
+        result = await provider.chat(
+            [
+                {
+                    "role": "system",
+                    "content": (
+                        "Summarize these web search results. "
+                        "Mention important sources."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": f"Question:\n{query}\n\n{text}",
+                },
+            ]
+        )
+
+        return result.text
